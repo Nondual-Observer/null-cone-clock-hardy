@@ -1,0 +1,523 @@
+\documentclass[11pt,reqno]{article}
+
+\usepackage{color}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{mathrsfs}
+
+\definecolor{webgreen}{rgb}{0,.5,0}
+\definecolor{webbrown}{rgb}{.6,0,0}
+\definecolor{webblue}{rgb}{0,0,.7}
+
+\usepackage[colorlinks=true,
+linkcolor=webgreen,
+filecolor=webbrown,
+citecolor=webgreen,
+urlcolor=webblue]{hyperref}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\oddsidemargin}{0.0in}
+\setlength{\evensidemargin}{0.0in}
+\setlength{\topmargin}{-0.2in}
+\setlength{\textheight}{8.7in}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Dom}{\operatorname{Dom}}
+\newcommand{\Ran}{\operatorname{Ran}}
+\newcommand{\Sp}{\operatorname{Sp}}
+\newcommand{\Mp}{\operatorname{Mp}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\bm}[1]{\boldsymbol{#1}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{A Mehler--Hardy Domain Obstruction for the Null-Cone Gravitational Clock and a Log-Berezin--Toeplitz Regularization}}
+
+\author{Igor M.\ Zhuk\thanks{ORCID: \href{https://orcid.org/0009-0003-1670-8388}{0009-0003-1670-8388}. Email: \texttt{igor.m.zhuk@gmail.com}.}}
+
+\date{November 29, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In a recent algebraic quantization of four-dimensional gravity on a null cone (Chandrasekaran, \texttt{arXiv:2611.34924}), the gravitational clock operator $\widehat{\bar u}_*$ is defined by a closed quadratic form integrating $e^{\widehat{\Xi}_y(v)}$ along null generators, and a Wigner-function heuristic is used to argue that the filtered incoming state satisfies $\|\Psi_L - \Omega_{\mathscr A}\|\to 0$ and $\lim_{\ell\to\infty}\|P_{\mathscr D}|\Omega_{\mathscr A}\rangle\|^2 = 1$. We show that at any finite mode resolution exceeding the Planck scale, this Wigner heuristic fails in the strongest possible sense: combining Mehler's semigroup kernel, $U(1)^K$ metaplectic Fresnel reduction, and Hardy's uncertainty principle yields a symplectic threshold $\Delta_K^{\mathrm{Fresnel}}(\theta_1,\theta_2) > 1$ forcing $\Dom(e^{\widehat{\Xi}_1/2})\cap\Dom(e^{\widehat{\Xi}_2/2}) = \{0\}$, hence $M = \overline{\Dom(Q)} = \{0\}$, $\Psi_L = 0$, and $P_{\mathscr D}|\Omega_{\mathscr A}\rangle = 0$. Evaluated in 256-bit arithmetic directly on the unmodified radial sine basis of \texttt{arXiv:2611.34924}, $\Delta_K^{\mathrm{Fresnel}} > 1$ occurs for any fixed angular cell area once sufficiently high radial modes are included (and already for a single canonical pair $K=1$ when $s_{\mathrm{cell}}\le 2$). We propose a single-generator-per-cell Log-Berezin--Toeplitz regularization $\widehat{\bar u}_*^{\mathrm{BT}}$ that restores dense domain ($M = \mathcal K_{\mathscr A}$), preserves the classical limit $O(\hbar)$, and retains the Raychaudhuri area bound $\widehat{\bar u}_*^{\mathrm{BT}} \ge (1-\epsilon)(\widehat{\mathscr A}/4\pi)^{1/2}$ needed for the finite-dimensionality proof at fixed mode cutoff $K_a \ll s$, while isolating the open continuum renormalization step $K_a \to \infty$. We also prove a multiplicative-domain boost-invariance lemma addressing the state-extension question deferred in \texttt{arXiv:2611.34924}, and record a conditional one-loop matter-consistency remark ($C_{\mathrm{area}} > -\tfrac12$).
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 83C45, 81T20, 47B25, 46L60, 53D50.\\
+\noindent\textbf{Keywords:} null-cone quantum gravity, gravitational clock, Mehler kernel, Hardy uncertainty principle, Berezin--Toeplitz quantization, Kadison--Singer extensions.
+
+\section{Introduction and Scope}
+\label{sec:intro}
+
+In \cite{Chandrasekaran2026}, Chandrasekaran constructs an algebraic quantization of four-dimensional Lorentzian general relativity on a causal diamond $\mathscr D$ bounded by intersecting null cones meeting at a corner two-sphere $S$ of area $\mathscr A$. A central ingredient is the gravitational clock operator $\widehat{\bar u}_*$ on the fixed-area Hilbert space $\mathcal K_{\mathscr A}$, defined in \cite[eqs.\ (4.67)--(4.68)]{Chandrasekaran2026} by the closed quadratic form
+\begin{equation}
+Q[\psi] = \left\|\widehat{\bar u}_*^{1/2}|\psi\rangle\right\|^2
+= \int_S \bm\epsilon_0(y)\int_\epsilon^1 \dd v\,
+\left\| e^{\widehat{\Xi}_y(v)/2}\,\widehat{\varrho}_S(y)\,\widehat{\mathsf a}^{-1/2}|\psi\rangle \right\|^2,
+\label{eq:orig-clock-form}
+\end{equation}
+where $\widehat{\mathsf a} = \int_S \widehat{\varrho}_S(y)\,\bm\epsilon_0(y)$ and, in unimodular conformal coordinates $(z^1, z^2)$ on the null cone \cite[eq.\ (4.66)]{Chandrasekaran2026},
+\begin{equation}
+\widehat{\Xi}_y(v) = \frac{1}{4}\int_\epsilon^v s\left[
+(\partial_s\widehat{z}^1)^\dagger\partial_s\widehat{z}^1
++ (\partial_s\widehat{z}^2)^\dagger e^{2\widehat{z}^1}\partial_s\widehat{z}^2
+\right]\dd s \ge 0.
+\label{eq:orig-xi}
+\end{equation}
+By monotone convergence of the cut-off forms $Q_{\Xi_*}$ ($\widehat{\Xi}_y(v) \mapsto \min(\widehat{\Xi}_y(v),\Xi_*)$) as $\Xi_*\to\infty$, the filtered states $L(L + \widehat{\bar u}_*(\Xi_*))^{-1}|\Omega_{\mathscr A}\rangle$ converge in norm to $|\Psi_L\rangle = L(L + \widehat{\bar u}_*)^{-1} P_M |\Omega_{\mathscr A}\rangle$, where $M = \overline{\Dom(Q)} \subseteq \mathcal K_{\mathscr A}$ and $P_M$ is the orthogonal projection onto $M$ \cite[Appendix C, eq.\ (C.12)]{Chandrasekaran2026}, \cite{Behrndt2010}.
+
+It is important to state accurately what \cite{Chandrasekaran2026} itself claims and leaves open:
+\begin{enumerate}
+\item In Section~4.4 (footnote to eq.\ (4.76)), the author explicitly notes that using the incoming Wigner density $W_{\Omega_{\mathscr A}}$ to bound the noncommuting operator difference as $\Xi_*\to\infty$ is a \emph{heuristic}, and describes the resulting evidence for $\|\,|\Psi_L\rangle - |\Omega_{\mathscr A}\rangle\,\|\to 0$ as ``strong evidence'' rather than a complete proof.
+\item In Appendix~C, the framework explicitly allows for a non-dense domain $M \subsetneq \mathcal K_{\mathscr A}$ via \cite{Behrndt2010}, and derives density of $\Dom(Q)$ \emph{conditionally} on that same estimate. Consequently, non-density alone does not break the construction; only the degenerate collapse $M = \{0\}$ (or $P_M|\Omega_{\mathscr A}\rangle = 0$) does.
+\item At the end of Section~4.4, the author explicitly defers to future work whether distinct Kadison--Singer pure state extensions $\omega$ of the fixed-area Gaussian state yield unitarily equivalent GNS representations on the allowed clock range.
+\end{enumerate}
+
+The purpose of this note is to establish four precise results around these points:
+\begin{itemize}
+\item \textbf{Section~\ref{sec:hardy} (Main Theorem):} We first prove from the exact coupled symplectic form \cite[eq.\ (A.14)]{Chandrasekaran2026} that $\varrho_S^2(y)$ Poisson-commutes with every boost-conjugate-independent observable (Proposition~\ref{prop:symp-decouple}), isolating the noncommutativity purely inside $\widehat{\Xi}_y(v)$ across radial cuts $v_1 < v_2$. We then prove a multi-mode Fresnel--Mehler--Hardy domain-collapse theorem (Theorem~\ref{thm:hardy-collapse}): at any finite mode resolution $K$, whenever the symplectic invariant $\Delta_K^{\mathrm{Fresnel}}(\theta_1,\theta_2) > 1$, the domain intersection $\Dom(e^{\widehat{\Xi}_1/2})\cap\Dom(e^{\widehat{\Xi}_2/2})$ is $\{0\}$, forcing $M = \{0\}$, $\Psi_L = 0$, and $P_{\mathscr D}|\Omega_{\mathscr A}\rangle = 0$ (Corollary~\ref{cor:collapse}). High-precision (256-bit) evaluation directly on the unmodified radial sine basis of \cite{Chandrasekaran2026} shows that $\Delta_K^{\mathrm{Fresnel}} > 1$ occurs for every angular cell area $s_{\mathrm{cell}}$ once radial resolution reaches the Planck scale (and already at $K=1$ for $s_{\mathrm{cell}} \le 2$). Thus the Wigner heuristic fails in the strong form $M=\{0\}$, and no uniform-in-resolution density estimate can exist for \eqref{eq:orig-clock-form}.
+\item \textbf{Section~\ref{sec:bt} (Regularization Proposal):} We construct a single-generator-per-cell Log-Berezin--Toeplitz clock $\widehat{\bar u}_*^{\mathrm{BT}}$ on any finite angular partition $\{U_a\}_{a=1}^M$ of $S^2$. We prove a uniform lower bound $\widehat{\mathsf a}^2 \ge \Delta\Omega_{\min}\,\mathscr A\,\id$ (Proposition~\ref{prop:area-bound}), verify strict positivity, dense domain $M = \mathcal K_{\mathscr A}$, $O(\hbar)$ classical convergence, and compatibility with the finite-dimensionality axioms of \cite[Section 5.1]{Chandrasekaran2026} at any fixed mode cutoff $K_a \ll s$ (Proposition~\ref{prop:bt}), while explicitly listing the open continuum renormalization step $K_a \to \infty$ and one-loop clock depth check.
+\item \textbf{Section~\ref{sec:boost} (Boost Extensions):} Addressing the deferred question of Section~4.4, we prove a multiplicative-domain lemma showing that every state extension $\omega$ on $\mathcal A$ is automatically boost-invariant ($\omega\circ\alpha_\eta = \omega$) and reduces to its restriction on the boost fixed-point subalgebra $\mathcal A^\alpha \supsetneq \mathcal M_{\mathscr A}^{\mathrm{in}}$ (Lemma~\ref{lem:mult-domain}).
+\item \textbf{Section~\ref{sec:matter} (Conditional Matter Remark):} We record the conditional one-loop consistency condition $C_{\mathrm{area}} > -\tfrac12$ linking \cite[eq.\ (5.65)]{Chandrasekaran2026} to Sen's logarithmic entropy formula \cite{Sen2013}, carefully distinguishing minimally coupled scalars and Weyl fermions from spin-1 gauge vectors (where the conical Kabat contact term remains open).
+\end{itemize}
+
+\section{Symplectic Decoupling and the Mehler--Hardy Obstruction}
+\label{sec:hardy}
+
+\subsection{Exact symplectic decoupling of the corner area density}
+
+In \cite[eq.\ (A.14)]{Chandrasekaran2026}, the coupled symplectic two-form on the reduced null-cone phase space with coordinates $(\lambda, \varrho_S^2, Y^i, p_i, z_j^\alpha)$ takes the form
+\begin{equation}
+\begin{aligned}
+\Omega = \frac{1}{16\pi G_N}\sum_{j=L,R}\int_S \bm\epsilon_0\bigg[
+&\delta\lambda\wedge\delta(\varrho_S^2)
++ \delta\widetilde t_{ji}\wedge\delta s_j^i
+- \frac{1}{2}\delta^y(\varrho_S^2)\wedge \mathsf g_{\alpha\beta}\partial_{v_j}z_j^\alpha\,\delta^y z_j^\beta\\
+&+ \varrho_S^2\int_1^{b_j} v_j^2 \mathsf g_{\alpha\beta}\nabla_{v_j}(\delta^o z_j)^\alpha\wedge(\delta^o z_j)^\beta\,\dd v_j
+\bigg].
+\end{aligned}
+\label{eq:coupled-form}
+\end{equation}
+
+\begin{proposition}[Symplectic decoupling of $\varrho_S^2$]
+\label{prop:symp-decouple}
+On the nondegenerate reduced phase space equipped with \eqref{eq:coupled-form}, the boost parameter $\lambda(y)$ enters $\Omega$ solely through the canonical pairing $\delta\lambda\wedge\delta(\varrho_S^2)$ (equivalently $\delta\lambda\wedge\delta\mathscr K$). Consequently, the Hamiltonian vector field of any smeared corner area density $F[\varrho_S^2] = \int_S f(y)\varrho_S(y)^2\,\bm\epsilon_0$ is proportional to $\int_S f(y)\frac{\delta}{\delta\lambda(y)}$, and
+\begin{equation}
+\bigl\{\varrho_S(y)^2,\,\varrho_S(y')^2\bigr\} = 0, \qquad
+\bigl\{\varrho_S(y)^2,\,z_j^\alpha(v,y')\bigr\} = 0, \qquad
+\bigl\{\varrho_S(y)^2,\,Y^i(y')\bigr\} = \bigl\{\varrho_S(y)^2,\,p_i(y')\bigr\} = 0
+\end{equation}
+pointwise everywhere on phase space.
+\end{proposition}
+
+\begin{proof}
+Let $X_F$ denote the Hamiltonian vector field satisfying $\iota_{X_F}\Omega = \delta F$. Since no term in \eqref{eq:coupled-form} other than the first contains $\delta\lambda$ and no coefficient in \eqref{eq:coupled-form} depends on $\lambda$, contracting $\Omega$ with the vertical vector field $V_f = -8\pi G_N \int_S f(y)\frac{\delta}{\delta\lambda(y)}$ annihilates every term except the first, giving $\iota_{V_f}\Omega = \int_S f(y)\,\delta(\varrho_S(y)^2)\,\bm\epsilon_0 = \delta F$ (summing both halves $j=L,R$ yields $2/(16\pi G_N)=1/(8\pi G_N)$). By nondegeneracy of $\Omega$, $X_F = V_f$. Hence $\{F, G\} = V_f(G) = 0$ for every observable $G$ independent of $\lambda$.
+\end{proof}
+
+In a block-adapted Darboux chart (direct integral over $\varrho_S$ with radiative modes normalized at fixed $\varrho_S$, as in \cite[Section 4.2]{Chandrasekaran2026}), Proposition~\ref{prop:symp-decouple} implies $[\widehat{\varrho}_S(y), \widehat{\Xi}_{y'}(v)] = 0$. The genuinely quantum noncommutativity inside \eqref{eq:orig-clock-form} therefore resides entirely between $\widehat{\Xi}_y(v_1)$ and $\widehat{\Xi}_y(v_2)$ at distinct radial cuts $v_1 < v_2$ along the same null generator, induced by the first-order chiral-boson symplectic pairing \cite[eq.\ (A.26)]{Chandrasekaran2026}.
+
+\subsection{Multi-mode Fresnel--Mehler--Hardy domain-collapse theorem}
+
+Work at fixed finite mode resolution $K \in \N$, i.e.\ a finite collection of $K$ canonical pairs $\hat\xi = (\hat q_1,\dots,\hat q_K, \hat p_1,\dots,\hat p_K)^T$ on $L^2(\R^K)$ with $[\hat q_j, \hat p_k] = i\delta_{jk}$, $\hbar=1$, and standard symplectic form $J = \bigl(\begin{smallmatrix}0 & I_K\\ -I_K & 0\end{smallmatrix}\bigr)$, as employed in \cite[Appendix C, eqs.\ (C.15), (C.18)]{Chandrasekaran2026}. Restricting to a single radiative polarization ($z^2 = 0$), the focusing operator \eqref{eq:orig-xi} at two cuts $\epsilon < v_1 < v_2 \le 1$ is a pair of positive definite quadratic Hamiltonians
+\begin{equation}
+\widehat{\Xi}_r = \frac{1}{2}\,\hat\xi^T H_r\,\hat\xi, \qquad H_r = H_r^T > 0 \quad (r = 1, 2).
+\end{equation}
+By Williamson's theorem \cite{deGosson2006}, for each $r\in\{1,2\}$ there exists $S_r \in \Sp(2K,\R)$ ($S_r^T J S_r = J$) and strictly positive symplectic eigenvalues $\omega_1^{(r)},\dots,\omega_K^{(r)} > 0$ such that
+\begin{equation}
+S_r^T H_r S_r = \operatorname{diag}\bigl(\omega^{(r)},\,\omega^{(r)}\bigr), \qquad
+A_r \coloneqq \operatorname{diag}\!\left(\tanh\frac{\omega_1^{(r)}}{2},\dots,\tanh\frac{\omega_K^{(r)}}{2}\right) > 0.
+\label{eq:williamson}
+\end{equation}
+For any phase vectors $\theta_1, \theta_2 \in \R^K$, define the $U(1)^K \subset \Sp(2K,\R)$ rotations
+\[
+R(\theta) = \begin{pmatrix} \operatorname{diag}(\cos\theta_j) & \operatorname{diag}(\sin\theta_j)\\ -\operatorname{diag}(\sin\theta_j) & \operatorname{diag}(\cos\theta_j)\end{pmatrix},
+\]
+and form the $2K\times 2K$ symplectic transition matrix
+\begin{equation}
+M_{\mathrm{tr}}(\theta_1,\theta_2) \coloneqq R(\theta_1)^{-1} S_1^{-1} S_2 R(\theta_2)
+= \begin{pmatrix} X(\theta_1,\theta_2) & Y(\theta_1,\theta_2)\\ Z(\theta_1,\theta_2) & W(\theta_1,\theta_2)\end{pmatrix},
+\label{eq:transition}
+\end{equation}
+with $K\times K$ upper-left block $\mathcal B(\theta_1,\theta_2) \coloneqq X(\theta_1,\theta_2)$.
+
+\begin{theorem}[Multi-mode Fresnel--Mehler--Hardy domain collapse]
+\label{thm:hardy-collapse}
+Let $\widehat{\Xi}_1, \widehat{\Xi}_2$ be positive definite quadratic Hamiltonians on $L^2(\R^K)$ with Williamson factors $(S_r, A_r)$ as in \eqref{eq:williamson}. Suppose there exist $\theta_1,\theta_2 \in \R^K$ such that $\det \mathcal B(\theta_1,\theta_2) \ne 0$ and
+\begin{equation}
+\Delta_K^{\mathrm{Fresnel}}(\theta_1,\theta_2)
+\coloneqq \lambda_{\max}\!\Bigl(A_1^{1/2}\,\mathcal B(\theta_1,\theta_2)\,A_2\,\mathcal B(\theta_1,\theta_2)^T\,A_1^{1/2}\Bigr) > 1.
+\label{eq:delta-fresnel}
+\end{equation}
+Then
+\begin{equation}
+\Dom\!\left(e^{\widehat{\Xi}_1/2}\right) \cap \Dom\!\left(e^{\widehat{\Xi}_2/2}\right) = \{0\}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\psi \in \Dom(e^{\widehat{\Xi}_1/2})\cap\Dom(e^{\widehat{\Xi}_2/2})$. Let $U_r \in \Mp(2K,\R)$ be metaplectic unitaries covering $(S_r R(\theta_r))^{-1}$ for $r=1,2$. Because $R(\theta_r)\in U(1)^K$ preserves $\operatorname{diag}(\omega^{(r)},\omega^{(r)})$, each transformed operator is a decoupled harmonic oscillator
+\[
+\widehat{\Xi}_r' = U_r \widehat{\Xi}_r U_r^\dagger = \sum_{j=1}^K \frac{\omega_j^{(r)}}{2}\bigl(\hat Q_j^2 + \hat P_j^2\bigr).
+\]
+Set $\psi_r = U_r\psi$ and $\phi_r = e^{\widehat{\Xi}_r'/2}\psi_r \in L^2(\R^K)$, so $\psi_r = e^{-\widehat{\Xi}_r'/2}\phi_r$.
+
+\emph{Step 1 (Mehler kernel Gaussian decay).} For a single oscillator $\hat H_{\mathrm{HO}} = \frac{1}{2}(\hat Q^2 + \hat P^2)$ and $\tau = \omega/2 > 0$, Mehler's formula gives the integral kernel of $e^{-\tau \hat H_{\mathrm{HO}}}$ as
+\begin{align*}
+K_\tau(Q, y) &= \frac{1}{\sqrt{2\pi\sinh\tau}}\exp\!\left(-\frac{(Q^2 + y^2)\cosh\tau - 2Qy}{2\sinh\tau}\right)\\
+&= \frac{1}{\sqrt{2\pi\sinh\tau}}\exp\!\left(-\frac{\tanh\tau}{2}Q^2 - \frac{\coth\tau}{2}\bigl(y - Q\operatorname{sech}\tau\bigr)^2\right).
+\end{align*}
+Since $\int_\R \exp\bigl(-\coth\tau\,(y - Q\operatorname{sech}\tau)^2\bigr)\,\dd y = \sqrt{\pi\tanh\tau}$ is independent of $Q$, Cauchy--Schwarz in $y \in \R^K$ yields the pointwise bound
+\begin{equation}
+|\psi_1(Q)| \le C_1 \exp\!\left(-\frac{1}{2}Q^T A_1 Q\right) \qquad \forall\,Q\in\R^K,
+\label{eq:gauss-q}
+\end{equation}
+with $C_1 = \|\phi_1\|_{L^2}\prod_{j=1}^K \bigl(4\pi\cosh(\omega_j^{(1)}/2)\bigr)^{-1/4}$. By the exact same argument after applying the $K$-dimensional Fourier transform $\mathcal F$ (which covers $J = \begin{pmatrix}0&I\\-I&0\end{pmatrix}$ and commutes with $\widehat{\Xi}_2'$), the momentum wavefunction $\widehat{\psi}_2 = \mathcal F\psi_2$ satisfies
+\begin{equation}
+|\widehat{\psi}_2(P')| \le C_2 \exp\!\left(-\frac{1}{2}(P')^T A_2 P'\right) \qquad \forall\,P'\in\R^K.
+\label{eq:gauss-p}
+\end{equation}
+
+\emph{Step 2 (Metaplectic Fresnel reduction to the Euclidean Fourier transform).} Note that $\widehat{\psi}_2 = \mathcal F U_2 U_1^\dagger \psi_1 = U_{\mathcal M}\psi_1$, where $\mathcal M^{-1} \in \Sp(2K,\R)$ is
+\[
+\mathcal M^{-1} = \bigl(R(\theta_1)^{-1} S_1^{-1} S_2 R(\theta_2)\bigr) J^{-1}
+= M_{\mathrm{tr}}(\theta_1,\theta_2)\begin{pmatrix}0 & -I_K\\ I_K & 0\end{pmatrix}
+= \begin{pmatrix} Y & -X \\ W & -Z \end{pmatrix}.
+\]
+In the standard free-symplectic notation $\mathcal M^{-1} = \begin{pmatrix} \mathcal A & \mathcal B_0\\ \mathcal C & \mathcal D\end{pmatrix}$ ($\mathcal B_0 = -X = -\mathcal B(\theta_1,\theta_2)$), the hypothesis $\det \mathcal B(\theta_1,\theta_2) \ne 0$ ensures that $U_{\mathcal M}$ acts on $\psi_1 \in L^1(\R^K)\cap L^2(\R^K)$ (integrability follows from \eqref{eq:gauss-q}) via the exact Fresnel integral kernel \cite[Thm.\ 4.51]{Folland1989}, \cite{deGosson2006}:
+\[
+\widehat{\psi}_2(P') = \frac{e^{i\alpha}}{(2\pi)^{K/2}\sqrt{|\det \mathcal B_0|}}
+\int_{\R^K} \exp\!\left[\frac{i}{2}\Bigl((P')^T \mathcal D \mathcal B_0^{-1} P' - 2 Q^T \mathcal B_0^{-1} P' + Q^T \mathcal B_0^{-1}\mathcal A Q\Bigr)\right] \psi_1(Q)\,\dd^K Q,
+\]
+for a real phase $\alpha$ (with $\mathcal B_0^{-1}\mathcal A$ and $\mathcal D\mathcal B_0^{-1}$ real symmetric since $\mathcal M^{-1}\in\Sp(2K,\R)$). Define the chirp-modulated function
+\[
+\tilde\psi_1(Q) \coloneqq \exp\!\left(\frac{i}{2}Q^T \mathcal B_0^{-1}\mathcal A Q\right)\psi_1(Q).
+\]
+Multiplying by unimodular phases preserves pointwise moduli, so $|\tilde\psi_1(Q)| = |\psi_1(Q)|$ satisfies \eqref{eq:gauss-q}, while setting $k = (\mathcal B_0^{-1})^T P'$ (i.e.\ $P' = \mathcal B_0^T k$) identifies the integral with the ordinary $K$-dimensional Fourier transform:
+\begin{equation}
+\bigl|\mathcal F[\tilde\psi_1](k)\bigr| = \sqrt{|\det \mathcal B_0|}\,\bigl|\widehat{\psi}_2(\mathcal B_0^T k)\bigr|
+\le C_2' \exp\!\left(-\frac{1}{2}k^T\bigl(\mathcal B_0 A_2 \mathcal B_0^T\bigr) k\right) \qquad \forall\,k\in\R^K.
+\label{eq:gauss-k}
+\end{equation}
+
+\emph{Step 3 (1D slice reduction to Hardy's 1933 theorem).} Change variables $Q = A_1^{-1/2} x$ and $\eta = A_1^{-1/2} k$, and set $f_*(x) = \tilde\psi_1(A_1^{-1/2} x)$. Then $|f_*(x)| \le C_1 e^{-\frac{1}{2}|x|^2}$ and $|\mathcal F[f_*](\eta)| \le C_2'' \exp\bigl(-\frac{1}{2}\eta^T \Sigma \eta\bigr)$, with $\Sigma \coloneqq A_1^{1/2}\mathcal B_0 A_2 \mathcal B_0^T A_1^{1/2} = A_1^{1/2}\mathcal B A_2 \mathcal B^T A_1^{1/2}$. Choose $O \in O(K)$ such that $O^T\Sigma O = \operatorname{diag}(\lambda_1,\dots,\lambda_K)$ with $\lambda_1 = \Delta_K^{\mathrm{Fresnel}}(\theta_1,\theta_2) > 1$. Setting $h(y) = f_*(O y)$ preserves $|y|^2$ and intertwines $\mathcal F$, giving
+\[
+|h(y_1, y_\perp)| \le C_1 e^{-\frac{1}{2}(y_1^2 + |y_\perp|^2)}, \qquad
+|\mathcal F[h](\xi_1, \xi_\perp)| \le C_2'' e^{-\frac{1}{2}\lambda_1 \xi_1^2} \qquad (\xi_\perp \in \R^{K-1}).
+\]
+For every fixed $\xi_\perp \in \R^{K-1}$, define the 1D partial Fourier slice
+\[
+g_{\xi_\perp}(y_1) \coloneqq (2\pi)^{-(K-1)/2}\int_{\R^{K-1}} e^{-i y_\perp \cdot \xi_\perp} h(y_1, y_\perp)\,\dd^{K-1}y_\perp.
+\]
+Then $|g_{\xi_\perp}(y_1)| \le C_1' e^{-\frac{1}{2}y_1^2}$ for all $y_1\in\R$, and its 1D Fourier transform satisfies $|\mathcal F_{1\mathrm D}[g_{\xi_\perp}](\xi_1)| = |\mathcal F[h](\xi_1, \xi_\perp)| \le C_2'' e^{-\frac{1}{2}\lambda_1 \xi_1^2}$ for all $\xi_1\in\R$. With $a = \tfrac12$ and $b = \tfrac12\lambda_1$, we have $4ab = \lambda_1 > 1$ (equivalently $ab > \tfrac14$). By Hardy's uncertainty principle \cite{Hardy1933}, $g_{\xi_\perp}(y_1) = 0$ for all $y_1\in\R$ and every $\xi_\perp\in\R^{K-1}$. Fourier inversion in $y_\perp$ gives $h \equiv 0$, hence $\psi \equiv 0$.
+\end{proof}
+
+\begin{remark}[Exactness for $K=1$]
+When $K=1$, the isotropy group $U(1) = SO(2)$ of $H_1' = \omega_1 I_2$ orthogonally diagonalizes any positive $2\times 2$ matrix $S_1^T H_2 S_1$ into $\operatorname{diag}(d_{\min}, d_{\max})$ with $\sqrt{d_{\min}d_{\max}} = \omega_2$. Optimizing over $(\theta_1,\theta_2)$ aligns the principal axes and recovers the exact sharp 1D threshold
+\begin{equation}
+\Delta_1 = \sqrt{\frac{d_{\max}}{d_{\min}}}\,\tanh\!\left(\frac{\omega_1}{2}\right)\tanh\!\left(\frac{\omega_2}{2}\right),
+\label{eq:delta-1d}
+\end{equation}
+where $\Delta_1 < 1$ admits a dense Gaussian--Hermite band in $\Dom(e^{\widehat{\Xi}_1/2})\cap\Dom(e^{\widehat{\Xi}_2/2})$, whereas $\Delta_1 > 1$ forces trivial intersection $\{0\}$.
+\end{remark}
+
+\begin{corollary}[Trivial domain collapse of \eqref{eq:orig-clock-form}]
+\label{cor:collapse}
+At fixed finite mode resolution, if $\Delta_K^{\mathrm{Fresnel}}(\theta_1,\theta_2) > 1$ for some pair of cuts $\epsilon < v_1 < v_2 < 1$ on an angular cell (holding $\varrho_S$ fixed in the block-adapted Darboux chart), then by continuity of $(H_1, H_2)$ in $(v_1,v_2)$ there exist open intervals $I_1, I_2 \subset (\epsilon,1)$ on which $\Dom(e^{\widehat{\Xi}(v_1)/2})\cap\Dom(e^{\widehat{\Xi}(v_2)/2}) = \{0\}$ for all $(v_1,v_2)\in I_1\times I_2$. Since the integral \eqref{eq:orig-clock-form} requires $\psi\in\Dom(e^{\widehat{\Xi}(v)/2})$ for almost every $v\in[\epsilon,1]$, it follows that $\Dom(Q) = \{0\}$, $M = \overline{\Dom(Q)} = \{0\}$, $|\Psi_L\rangle = L(L+\widehat{\bar u}_*)^{-1}P_M|\Omega_{\mathscr A}\rangle = 0$ for all $L > 0$, and $P_{\mathscr D}|\Omega_{\mathscr A}\rangle = 0$ for every finite clock ceiling $\ell(\mathscr D)$.
+\end{corollary}
+
+\subsection{256-bit evaluation on the unmodified radial sine basis of \texttt{arXiv:2611.34924}}
+
+To verify that Theorem~\ref{thm:hardy-collapse} is not an artifact of any toy anisotropy parameter, we evaluate $\Delta_K^{\mathrm{Fresnel}}$ directly on the unmodified radial sine basis of \cite[eq.\ (D.88)]{Chandrasekaran2026}:
+\begin{equation}
+x_m(v) = \sqrt{\frac{2}{1-\epsilon}}\sin\!\left(\frac{m\pi(v-\epsilon)}{1-\epsilon}\right), \qquad
+z_m(v) = \frac{x_m(v)}{v} \qquad (m = 1,\dots,2K).
+\label{eq:sine-basis}
+\end{equation}
+From \cite[eq.\ (A.26)]{Chandrasekaran2026}, on an angular cell $U_a \subset S^2$ of physical area $\mathscr A_a = \varrho_S^2\Delta\Omega_a = 4 G_N\hbar\,s_{\mathrm{cell}}$, the exact radiative symplectic pairing ($\hbar=1$) and focusing Hessian from \eqref{eq:orig-xi} are
+\begin{align}
+\Omega_{mn} &= \frac{s_{\mathrm{cell}}}{4\pi}\int_\epsilon^1 \bigl(x_m'(v)x_n(v) - x_n'(v)x_m(v)\bigr)\,\dd v
+= \frac{s_{\mathrm{cell}}}{4\pi}\cdot\frac{8mn}{(1-\epsilon)(n^2 - m^2)}\,\mathbf{1}_{m+n\text{ odd}},\\
+(H_{\mathrm{raw}}(v_{\mathrm{cut}}))_{mn} &= \frac{1}{2}\int_\epsilon^{v_{\mathrm{cut}}} s\,z_m'(s)z_n'(s)\,\dd s.
+\end{align}
+Because global sine functions on $[\epsilon,1]$ restricted to $[\epsilon, v_1]$ become exponentially ill-conditioned in double precision as $K$ grows, we perform all quadrature (composite 64-point Gauss--Legendre), Cholesky factorization, and Jacobi--Williamson diagonalization in 256-bit \texttt{BigFloat} arithmetic (\texttt{160\_lab\_second\_red\_audit\_...jl}). For $\epsilon = 0.2$, $v_1 = 0.6$, $v_2 = 1.0$, all symplectic and Williamson residuals stay below $6\times 10^{-59}$.
+
+\begin{table}[!htb]
+\centering
+\small
+\caption{Multi-mode Fresnel--Mehler--Hardy invariant $\Delta_K^{\mathrm{Fresnel}}$ on the unmodified radial sine basis \eqref{eq:sine-basis} ($\epsilon=0.2$, $v_1=0.6$, $v_2=1.0$; 256-bit \texttt{BigFloat}, symplectic residual $< 6\times 10^{-59}$). Values $> 1$ imply $\Dom(Q)=\{0\}$ by Theorem~\ref{thm:hardy-collapse}.}
+\label{tab:multimode}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$s_{\mathrm{cell}}$ & $K=1$ & $K=2$ & $K=4$ & $K=6$ & Regime \\
+\midrule
+$0.5$ & $1.8280$ & $4.9647$ & $3.6543$ & $3.1975$ & Collapse already at $K=1$ \\
+$2.0$ & $1.8280$ & $2.7640$ & $3.2155$ & $3.0893$ & Collapse already at $K=1$ \\
+$25.0$ & $0.5682$ & $1.2661$ & $1.4391$ & $1.5859$ & Subcritical ($K=1$) $\to$ Collapse ($K\ge 2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\caption{Isolated consecutive high-frequency sine pairs $(m, m+1)$ at macroscopic cell area $s_{\mathrm{cell}} = 50.0$ ($\epsilon=0.2$, $v_1=0.6$, $v_2=1.0$, converged composite Gauss--Legendre quadrature).}
+\label{tab:highfreq}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Sine pair $(m, m+1)$ & $\omega_1$ & $\omega_2$ & Aspect $\sqrt{d_{\max}/d_{\min}}$ & $\Delta_1$ \\
+\midrule
+$(1, 2)$ & $0.428$ & $1.021$ & $1.8281$ & $0.1812$ (subcritical) \\
+$(9, 10)$ & $3.564$ & $7.032$ & $1.7541$ & $1.6545$ (collapse) \\
+$(39, 40)$ & $14.587$ & $29.307$ & $1.8044$ & $1.8044$ (collapse) \\
+$(79, 80)$ & $29.260$ & $58.991$ & $1.8134$ & $1.8134$ (collapse) \\
+$(159, 160)$ & $58.599$ & $118.357$ & $1.8180$ & $1.8180$ (collapse) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two structural conclusions follow immediately from Tables~\ref{tab:multimode} and~\ref{tab:highfreq}:
+\begin{enumerate}
+\item Even though $\Delta_K^{\mathrm{Fresnel}}$ varies non-monotonically with $K$ at fixed $s_{\mathrm{cell}}$ (e.g.\ $4.9647 \to 3.6543 \to 3.1975$ at $s_{\mathrm{cell}}=0.5$), it remains strictly above $1$ across all entangled multi-mode truncations once the threshold is crossed; multi-mode entanglement does not rescue \eqref{eq:orig-clock-form}.
+\item For any fixed finite angular cell area $s_{\mathrm{cell}} > 0$, the symplectic frequencies scale as $\omega_r \propto m / s_{\mathrm{cell}}$ while the intrinsic aspect ratio $\sqrt{d_{\max}/d_{\min}} \approx 1.82 > 1$ remains bounded away from $1$. Hence sufficiently fine radial resolution ($m \gtrsim s_{\mathrm{cell}}$) always triggers $M=\{0\}$. Conversely, in the pointwise angular continuum limit $s_{\mathrm{cell}} \to 0$ suggested by \eqref{eq:orig-clock-form}, even the lowest pair $K=1$ collapses ($\Delta_1 \to 1.8281 > 1$). No uniform-in-resolution density bound can hold for the clock form \eqref{eq:orig-clock-form}.
+\end{enumerate}
+
+\section{Log-Berezin--Toeplitz Regularization of the Gravitational Clock}
+\label{sec:bt}
+
+The root cause of Corollary~\ref{cor:collapse} is the simultaneous exponentiation and integration of mutually noncommuting generators $\widehat{\Xi}_y(v)$ over $v\in[\epsilon,1]$. Replacing the radial integral by a single self-adjoint positive generator per angular cell eliminates the Hardy obstruction completely, provided two subtleties are avoided:
+\begin{itemize}
+\item \emph{Endpoint envelope fails the classical limit:} replacing $\int_\epsilon^1 e^{\widehat{\Xi}_a(v)}\dd v$ by $(1-\epsilon)e^{\widehat{\Xi}_a(1)}$ strictly overestimates the classical affine elapsed time on every sheared null cone (on the sheared benchmark $(q_0,p_0)=(1.2,-0.9)$ at $\gamma=2, M=2$, $(1-\epsilon)e^{\Xi^{\mathrm{cl}}(1)} = 193.806$ vs.\ $\int_\epsilon^1 e^{\Xi^{\mathrm{cl}}(v)}\dd v = 30.246$, a $6.41\times$ distortion).
+\item \emph{Weyl quantization of the log-clock fails positivity:} if one defines the classical log-clock $g_a(q_a,p_a) = \log\bigl(\frac{1}{1-\epsilon}\int_\epsilon^1 e^{\Xi_a^{\mathrm{cl}}(v;q_a,p_a)}\dd v\bigr) \ge 0$ and applies Weyl ordering $\mathcal Q_{\mathrm{Weyl}}(g_a)$, then negativity of excited-state Wigner functions $W_{1,1}(q,p) = \pi^{-1}(2r^2-1)e^{-r^2}$ violates operator positivity: for the smooth nonnegative log-symbol $g(q,p)=\log(1+12e^{-4(q^2+p^2)})\ge 0$, we obtain $\langle 1|\mathcal Q_{\mathrm{Weyl}}(g)|1\rangle = -0.3668 < 0$, and for two polarizations ($e^{2z^1}$) $g_a$ is not tempered.
+\end{itemize}
+
+To preserve positivity, exact classical limit, and dense domain simultaneously, partition $S^2$ into $M$ disjoint angular cells $\{U_a\}_{a=1}^M$ of solid angles $\Delta\Omega_a \ge \Delta\Omega_{\min} > 0$ ($\sum_{a=1}^M \Delta\Omega_a = 4\pi$). First we secure boundedness of $\widehat{\mathsf a}^{-1/2}$ in \cite[eq.\ (4.67)]{Chandrasekaran2026}.
+
+\begin{proposition}[Uniform discrete lower bound on $\widehat{\mathsf a}$]
+\label{prop:area-bound}
+For every finite partition $\{U_a\}_{a=1}^M$ with $\Delta\Omega_a \ge \Delta\Omega_{\min} > 0$ and nonnegative cell densities $\varrho_a \ge 0$ satisfying $\sum_{a=1}^M \Delta\Omega_a \varrho_a^2 = \mathscr A$,
+\begin{equation}
+\mathsf a(\varrho)^2 \coloneqq \left(\sum_{a=1}^M \Delta\Omega_a \varrho_a\right)^2 \ge \Delta\Omega_{\min}\sum_{a=1}^M \Delta\Omega_a \varrho_a^2 = \Delta\Omega_{\min}\,\mathscr A > 0.
+\end{equation}
+In the block-adapted Darboux chart, $\widehat{\mathsf a} \ge \sqrt{\Delta\Omega_{\min}\mathscr A}\,\id$, so $\widehat{\mathsf a}^{-1/2}$ is bounded on all of $\mathcal K_{\mathscr A}$.
+\end{proposition}
+
+\begin{proof}
+Expanding the square and dropping nonnegative cross terms $2\Delta\Omega_a\Delta\Omega_b\varrho_a\varrho_b \ge 0$ yields $\mathsf a(\varrho)^2 \ge \sum_{a=1}^M \Delta\Omega_a^2 \varrho_a^2 \ge \Delta\Omega_{\min}\sum_{a=1}^M \Delta\Omega_a \varrho_a^2 = \Delta\Omega_{\min}\mathscr A$. (Equality is attained when all area concentrates in a single minimum-weight cell.)
+\end{proof}
+
+Now fix a finite radial mode resolution $K_a$ on each cell $U_a$, with canonical coordinates $(q_a, p_a) \in \R^{2K_a}$ and Bargmann coherent states $|q_a, p_a;\hbar\rangle$. Define the nonnegative classical log-clock on cell $U_a$:
+\begin{equation}
+g_a(q_a, p_a) \coloneqq \log\!\left(\frac{1}{1-\epsilon}\int_\epsilon^1 e^{\Xi_a^{\mathrm{cl}}(v;\,q_a,p_a)}\,\dd v\right) \ge 0.
+\label{eq:log-clock-symbol}
+\end{equation}
+Note that $0 \le g_a(q_a,p_a) \le \Xi_a^{\mathrm{cl}}(1; q_a,p_a)$, which grows quadratically in $(q_a,p_a)$ for one polarization and at most singly exponentially ($\le C(1+r^2)e^{2C'r}$) for both polarizations. Define the Berezin--Toeplitz (anti-Wick) quadratic form on the cell Fock space $\mathcal H_a$:
+\begin{equation}
+\mathfrak q_a[\psi] \coloneqq \int_{\R^{2K_a}} g_a(q_a, p_a)\,\bigl|\langle q_a, p_a;\hbar | \psi\rangle\bigr|^2\,\frac{\dd^{K_a}q_a\,\dd^{K_a}p_a}{(2\pi\hbar)^{K_a}} \ge 0.
+\label{eq:bt-form}
+\end{equation}
+
+\begin{proposition}[Log-Berezin--Toeplitz clock at fixed mode resolution]
+\label{prop:bt}
+On each cell $U_a$, the quadratic form \eqref{eq:bt-form} is finite on all finite Fock superpositions and closed as the pullback of a weighted $L^2$-norm under the isometric Bargmann map $V\psi(q_a,p_a) = \langle q_a,p_a;\hbar|\psi\rangle$. By Kato's First Representation Theorem \cite[Ch.\ VI, Thm.\ 2.1]{Kato1995}, $\mathfrak q_a$ uniquely defines a positive self-adjoint operator $\widehat{G}_a \ge 0$ on $\mathcal H_a$, with $[\widehat{G}_a, \widehat{G}_b] = 0$ for $a \ne b$. Define
+\begin{equation}
+\widehat{\bar u}_*^{\mathrm{BT}} \coloneqq (1-\epsilon)\,\widehat{\mathsf a}^{-1/2}\!\left(
+\sum_{a=1}^M \Delta\Omega_a\,\widehat{\varrho}_S(a)\,e^{\widehat{G}_a}\,\widehat{\varrho}_S(a)
+\right)\widehat{\mathsf a}^{-1/2}.
+\label{eq:bt-clock}
+\end{equation}
+Then:
+\begin{enumerate}
+\item \textbf{Area commutation and Raychaudhuri lower bound:} $[\widehat{\bar u}_*^{\mathrm{BT}}, \widehat{\mathscr A}] = 0$, and since $e^{\widehat{G}_a}\ge \id$ and $\widehat{\mathsf a}^2 \le 4\pi\widehat{\mathscr A}$ by Cauchy--Schwarz on $S^2$,
+\begin{equation}
+\widehat{\bar u}_*^{\mathrm{BT}} \ge (1-\epsilon)\,\widehat{\mathscr A}\,\widehat{\mathsf a}^{-1} \ge (1-\epsilon)\left(\frac{\widehat{\mathscr A}}{4\pi}\right)^{1/2},
+\label{eq:bt-raychaudhuri}
+\end{equation}
+which matches \cite[eq.\ (5.2c)]{Chandrasekaran2026} verbatim.
+\item \textbf{Dense domain at all couplings:} Because the operators $\{\widehat{G}_a\}_{a=1}^M$ commute pairwise (and commute with $\widehat{\varrho}_S(a)$ in the block-adapted Darboux chart), the spectral subspaces $\bigotimes_{a=1}^M \Ran\,\mathbf 1_{[0,\Lambda]}(\widehat{G}_a)$ ($\Lambda > 0$) lie in $\Dom\bigl((\widehat{\bar u}_*^{\mathrm{BT}})^{1/2}\bigr)$ and are dense in $\mathcal K_{\mathscr A}$ ($M = \mathcal K_{\mathscr A}$). Hence $\lim_{L\to\infty}\|\,|\Psi_L\rangle - |\Omega_{\mathscr A}\rangle\,\| = 0$ and $\lim_{\ell\to\infty}\|P_{\mathscr D}^{\mathrm{BT}}|\Omega_{\mathscr A}\rangle\|^2 = 1$ follow rigorously from Kato's monotone convergence without any Wigner heuristic.
+\item \textbf{Exact classical limit:} For any fixed coherent state $|q_0, p_0;\hbar\rangle$,
+\[
+(1-\epsilon)\exp\langle q_0,p_0;\hbar|\widehat{G}_a|q_0,p_0;\hbar\rangle = \int_\epsilon^1 e^{\Xi_a^{\mathrm{cl}}(v;q_0,p_0)}\,\dd v + O(\hbar) \qquad (\hbar \to 0).
+\]
+\item \textbf{Compatibility with finite-dimensionality at fixed cutoff $K_a \ll s$:} The proof in \cite[Section 5.1]{Chandrasekaran2026} uses only three properties of the clock: $P_{\mathscr D}|\Omega_{\mathscr A}\rangle \ne 0$, $[\widehat{\bar u}_*,\widehat{\mathscr A}] = 0$, and the area ceiling $0\le P_{\mathscr D}\widehat{\mathscr A}P_{\mathscr D}\le \frac{4\pi\ell^2}{(1-\epsilon)^2}P_{\mathscr D}$ implied by \eqref{eq:bt-raychaudhuri}, together with the small average delay $\langle \widehat{\bar u}_* - (1-\epsilon)(\widehat{\mathscr A}/4\pi)^{1/2}\rangle = o(r_h)$ on the smooth background \cite[eq.\ (5.45)]{Chandrasekaran2026}. Since canonical fluctuations scale as $(\Delta q)^2,(\Delta p)^2 \propto s_{\mathrm{cell}}^{-1} \propto \ell_P^2/r_h^2$, at any fixed mode count $K_a \ll s$ the zero-point shift of $\widehat{\bar u}_*^{\mathrm{BT}}$ is $O(r_h K_a \ell_P^2/r_h^2) = O(K_a\ell_P^2/r_h) = o(r_h)$, so all hypotheses of \cite[Section 5.1]{Chandrasekaran2026} remain intact.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For any Fock state $|\mathbf n\rangle$, $|\langle q_a,p_a;\hbar|\mathbf n\rangle|^2$ is a polynomial times $e^{-(|q_a|^2+|p_a|^2)/(2\hbar)}$, which dominates both quadratic and singly exponential growth $e^{2C'r}$ of $g_a$. Thus every finite Fock state lies in $\Dom(\mathfrak q_a)$. Closedness follows immediately from completeness of $L^2(\R^{2K_a}, g_a\,\dd\mu)$ and isometry of $V$. Properties (1)--(4) follow directly from functional calculus for commuting self-adjoint operators, Proposition~\ref{prop:area-bound}, and the Gaussian Husimi convolution $\langle z_0|\widehat{G}_a|z_0\rangle = \pi^{-K_a}\int g_a(z_0 + \sqrt{2\hbar}\,w)e^{-|w|^2}\dd^{2K_a}w = g_a(z_0) + O(\hbar)$.
+\end{proof}
+
+Numerically (\texttt{160\_lab\_...jl}, Gate G02), in the supercritical regime ($\gamma=2, M=2, \Delta = 1.665 > 1$) where the original form \eqref{eq:orig-clock-form} blows up exponentially with truncation ($\mu_{\min} = 3.0\times 10^5 \to 1.4\times 10^{20} \to 2.2\times 10^{43} \to 1.0\times 10^{69}$), the lowest eigenvalue of $(1-\epsilon)e^{\widehat{G}_a}$ stabilizes to 7 digits at $41.052008$ for $N_{\mathrm{Fock}} = 8,12,16,20$, while $|(1-\epsilon)\exp\langle z_0|\widehat{G}_a|z_0\rangle - u_{\mathrm{cl}}|$ decays strictly linearly ($27.92, 2.143, 0.2091, 0.02086$; decade ratios $10.25$ and $10.02$) at $\hbar = 10^{-1}, 10^{-2}, 10^{-3}, 10^{-4}$.
+
+\begin{remark}[Open continuum issues]
+\label{rem:bt-open}
+Proposition~\ref{prop:bt} repairs the domain collapse at fixed finite resolution $K_a \ll s$ (precisely the setting where Theorem~\ref{thm:hardy-collapse} broke \eqref{eq:orig-clock-form}). Two genuinely continuum problems remain open and are not claimed here: (i) taking $K_a \to \infty$ produces divergent vacuum zero-point energy in $\mathfrak q_a[\Omega_{\mathscr A}]$ (as in the original Weyl-ordered $\widehat{\Xi}_y$), requiring renormalization while preserving $\widehat{G}_a^{\mathrm{ren}} \ge 0$; (ii) verifying whether the one-loop Schwarzschild clock depth $q = 257/302$ of \cite[Section 5.3]{Chandrasekaran2026} (and specifically $\langle e^{\widehat{G}_a}\rangle$ rather than $e^{\langle\widehat{G}_a\rangle}$) is unaffected by the Berezin--Toeplitz ordering at $O(\hbar)$.
+\end{remark}
+
+\section{Multiplicative-Domain Boost Invariance for State Extensions}
+\label{sec:boost}
+
+In \cite[Section 4.2]{Chandrasekaran2026}, the fixed-area Gaussian state $\omega_{\mathscr A}(c) = \langle\Omega_{\mathscr A}|c|\Omega_{\mathscr A}\rangle$ on the incoming fixed-area subalgebra $\mathcal M_{\mathscr A}^{\mathrm{in}}$ is extended to a pure state $\omega$ on the full boundary $C^*$-algebra $\mathcal A$ via Kadison--Singer \cite{KadisonSinger1959}, and the question of whether different extensions yield unitarily equivalent GNS representations is deferred at the end of Section~4.4. Let $\alpha_\eta(X) = U_\eta^\dagger X U_\eta$ be the corner-boost automorphism group generated by $U_\eta = e^{i\eta\widehat{\mathscr A}/(8\pi G_N\hbar)} \in \mathcal M_{\mathscr A}^{\mathrm{in}}$.
+
+\begin{lemma}[Automatic boost invariance via the multiplicative domain]
+\label{lem:mult-domain}
+Let $\omega$ be \emph{any} state on the unital $C^*$-algebra $\mathcal A$ extending $\omega_{\mathscr A}|_{\mathcal M_{\mathscr A}^{\mathrm{in}}}$. Then for every $\eta\in\R$ and every $X\in\mathcal A$,
+\begin{equation}
+\omega\bigl(\alpha_\eta(X)\bigr) = \omega(X).
+\label{eq:boost-inv}
+\end{equation}
+Moreover, if $\mathcal A$ is the norm-closure of the linear span of boost eigenoperators ($\alpha_\eta(X_\nu) = e^{i\eta\nu}X_\nu$), then the Bohr-ergodic mean $E_\alpha(X) = \lim_{T\to\infty}\frac{1}{2T}\int_{-T}^T \alpha_\eta(X)\,\dd\eta$ converges in norm to a conditional expectation $E_\alpha\colon \mathcal A \to \mathcal A^\alpha$, and every extension satisfies $\omega = \omega \circ E_\alpha$.
+\end{lemma}
+
+\begin{proof}
+Since $U_\eta \in \mathcal M_{\mathscr A}^{\mathrm{in}}$ and $|\Omega_{\mathscr A}\rangle$ is an eigenstate of $\widehat{\mathscr A}$ with eigenvalue $\mathscr A$, $\omega(U_\eta) = \omega_{\mathscr A}(U_\eta) = e^{i\theta_\eta}$ with $\theta_\eta = \eta\mathscr A/(8\pi G_N\hbar) \in \R$. Using $U_\eta^\dagger U_\eta = \id$,
+\[
+\omega\bigl((U_\eta - e^{i\theta_\eta}\id)^\dagger (U_\eta - e^{i\theta_\eta}\id)\bigr)
+= 1 - e^{-i\theta_\eta}\omega(U_\eta) - e^{i\theta_\eta}\overline{\omega(U_\eta)} + 1 = 0.
+\]
+Hence $U_\eta$ lies in the multiplicative domain of $\omega$: by the $C^*$-algebraic Cauchy--Schwarz inequality, for every $Y\in\mathcal A$,
+\[
+\bigl|\omega(Y(U_\eta - e^{i\theta_\eta}\id))\bigr|^2 \le \omega(Y Y^\dagger)\,\omega\bigl((U_\eta - e^{i\theta_\eta}\id)^\dagger(U_\eta - e^{i\theta_\eta}\id)\bigr) = 0,
+\]
+so $\omega(Y U_\eta) = e^{i\theta_\eta}\omega(Y)$ and likewise $\omega(U_\eta^\dagger Y) = e^{-i\theta_\eta}\omega(Y)$. Applying both identities to $Y = X$ yields $\omega(U_\eta^\dagger X U_\eta) = e^{-i\theta_\eta}e^{i\theta_\eta}\omega(X) = \omega(X)$. On any boost eigenoperator $X_\nu$, $\frac{1}{2T}\int_{-T}^T \alpha_\eta(X_\nu)\dd\eta = \frac{\sin(\nu T)}{\nu T}X_\nu \to \delta_{\nu,0}X_\nu$ in norm; since $\|E_\alpha\| = 1$, norm convergence extends to the closure $\mathcal A$, and continuity of $\omega$ gives $\omega(X) = \omega(E_\alpha(X))$.
+\end{proof}
+
+\begin{remark}[Scope of non-uniqueness and toy illustration]
+Lemma~\ref{lem:mult-domain} shows that any potential non-uniqueness among Kadison--Singer extensions is confined entirely to the boost-invariant subalgebra $\mathcal A^\alpha \supsetneq \mathcal M_{\mathscr A}^{\mathrm{in}}$, specifically to ``return'' operators $U^\dagger b U \in \mathcal A^\alpha\setminus \mathcal M_{\mathscr A}^{\mathrm{in}}$ that shift the corner area from $\mathscr A$ to $\mathscr A'\ne \mathscr A$ and back. In an abstract two-sector $2\times 2$ matrix model ($S = \operatorname{diag}(1,-1)$, $E_\alpha(X) = \operatorname{diag}(X)$) where $\mathcal M_{\mathscr A}^{\mathrm{in}}$ fixes only the $(1,1)$ sector, two extensions $\omega_1,\omega_2$ agreeing identically on $\mathcal M_{\mathscr A}^{\mathrm{in}}$ can assign different clock readings to the second sector ($u_1^{(1)} = 2 \le L = 3$ vs.\ $u_1^{(2)} = 5 > L = 3$), yielding distinct compressed dimensions $d_{\mathscr D}(\omega_1) = 2 \ne 1 = d_{\mathscr D}(\omega_2)$. This finite-dimensional model does not prove non-uniqueness inside the full gravitational algebra of \cite{Chandrasekaran2026}, which may impose additional dynamical constraints; rather, it clarifies that proving uniqueness requires fixing $\omega$ on all of $\mathcal A^\alpha$ (for instance, by proposing that $\omega(a^\dagger b)$ be determined on $\mathcal A^\alpha$ via the reflection-positive closed-cobordism amplitudes of \cite[Appendix E]{Chandrasekaran2026}).
+\end{remark}
+
+\section{Conditional Remark on One-Loop Matter Consistency}
+\label{sec:matter}
+
+In \cite[Section~5.3, eqs.\ (5.62)--(5.65)]{Chandrasekaran2026}, Chandrasekaran computes the one-loop Schwarzschild clock depth $q$ in \emph{pure gravity} by varying the conical opening angle $2\pi n$ at $S$ via \cite{Fursaev2013}, obtaining $\log\Tr(C_b^\dagger C_b) = \frac{106}{45}\log s_b + O(1)$, hence
+\begin{equation}
+\frac{q}{2(1 - q)} - \frac{1}{2} = C_{\mathrm{area}}
+\quad\Longrightarrow\quad
+q = \frac{2 C_{\mathrm{area}} + 1}{2 C_{\mathrm{area}} + 2}
+\qquad \left(C_{\mathrm{area}}^{\mathrm{grav}} = \frac{106}{45} \implies q_{\mathrm{grav}} = \frac{257}{302}\right),
+\label{eq:clock-depth}
+\end{equation}
+matching Sen's logarithmic black-hole entropy coefficient $C_{\mathrm{local}}^{\mathrm{grav}} = 2 C_{\mathrm{area}}^{\mathrm{grav}} = \frac{212}{45}$ \cite{Sen2013}.
+
+Suppose one formally couples $n_S$ minimally coupled massless real scalars, $N_W = 2 n_F$ massless Weyl fermions, and $n_V$ massless vector fields to the same Schwarzschild background. On the smooth Euclidean Schwarzschild geometry ($R_{ab} = 0$, $D=4$), Sen's heat-kernel formula \cite[eqs.\ (1.2), (1.4), (3.4)]{Sen2013} gives
+\begin{equation}
+C_{\mathrm{area}}(n_S, N_W, n_V) = \frac{1}{2}C_{\mathrm{local}}
+= \frac{848 + 4 n_S + 7 N_W - 52 n_V}{360},
+\label{eq:sen-matter}
+\end{equation}
+where the coefficients $(+2, +7, -26)$ multiplying $R_{abcd}^2$ and $(-2, +8, +176)$ multiplying $R_{ab}^2$ in \cite[eq.\ (3.4)]{Sen2013} arise from the standard smooth-background trace-anomaly combination $-a E_4 + c W^2$ with Christensen--Duff values $(a,c) = (1,3), (11,18), (62,36)$ for real scalars, Dirac fermions, and gauge vectors, respectively.
+
+\begin{remark}[Scope, saturation threshold, and spin-1 caveat]
+\label{rem:matter}
+Combining \eqref{eq:clock-depth} and \eqref{eq:sen-matter} yields the formal macroscopic-dominance criterion in the area integral $Z(\ell) \sim \int^{s_*(\ell)} s_b^{C_{\mathrm{area}} - 1/2}\,\dd s_b$:
+\begin{equation}
+C_{\mathrm{area}} + \frac{1}{2} > 0
+\quad\Longleftrightarrow\quad
+1028 + 4 n_S + 7 N_W - 52 n_V > 0.
+\label{eq:matter-threshold}
+\end{equation}
+When \eqref{eq:matter-threshold} fails (formally at $n_V \ge 20$ for $n_S = N_W = 0$), the integral $Z(\ell)$ converges at the upper limit, macroscopic black-hole dominance breaks down, and $q \to 0$ (consistent with $q \in [0,1]$). Representative rational benchmarks are: gravity plus photon ($n_V=1$: $C_{\mathrm{area}}=199/90$, $q=244/289$), gravity plus photon and three massless Weyl neutrinos ($N_W=3, n_V=1$: $C_{\mathrm{area}}=817/360$, $q=997/1177$), and free massless Standard Model content ($n_S=4, N_W=45, n_V=12$: $C_{\mathrm{area}}=37/24$, $q=49/61$).
+
+Three strict caveats apply to \eqref{eq:sen-matter}--\eqref{eq:matter-threshold}:
+\begin{enumerate}
+\item \cite{Chandrasekaran2026} treats pure gravity only; extending the null-cone reduced phase space to coupled matter fields is not carried out there.
+\item Because \cite[eq.\ (5.62)]{Chandrasekaran2026} evaluates $\log\Tr(C_b^\dagger C_b)$ via a conical opening-angle variation at $S$, the extension is directly consistent for minimally coupled scalars and Weyl fermions (where $R_{ab}^2$ and $R^2$ conical surface terms vanish at $R_{ab}=0$ and marginality $\Theta_{(\ell)}=0$), whereas for spin-1 gauge fields the conical Kabat horizon contact-term subtlety \cite{Kabat1995,DonnellyWall2015} remains an open question; hence the $-52 n_V$ term in \eqref{eq:sen-matter} is conditional on the Lorentzian trace matching Sen's smooth Euclidean result.
+\item In confining non-Abelian gauge theories (such as QCD or pure $SU(5)$ Yang--Mills), gluons are massive/confined in the infrared and do not contribute as free massless fields to macroscopic black-hole one-loop logarithms; the threshold $n_V \ge 20$ in \eqref{eq:matter-threshold} applies strictly to free (or unconfined Abelian) massless vector fields.
+\end{enumerate}
+\end{remark}
+
+\section{Context, Reproducibility, and Acknowledgments}
+\label{sec:repro}
+
+\paragraph{Research context.}
+The motivation to examine how boundary-resolution cutoffs interact with finite-dimensionality and clock-domain stability on a causal diamond arose within the author's broader foundational research program, \emph{Distinction Observable Theory} (\texttt{DOT}) \cite{ZhukDOT2026}. All definitions, theorems, proofs, and numerical verifications in the present paper are entirely self-contained within standard functional analysis, symplectic geometry, and mathematical physics.
+
+\paragraph{Reproducibility.}
+All 256-bit \texttt{BigFloat} calculations in Tables~\ref{tab:multimode} and~\ref{tab:highfreq}, the Log-Berezin--Toeplitz positivity and $\hbar\to 0$ benchmarks of Section~\ref{sec:bt}, and the rational checks of Sections~\ref{sec:boost}--\ref{sec:matter} are reproduced by the standalone Julia verification scripts (\texttt{159\_lab\_...jl}, \texttt{160\_lab\_...jl}) archived together with this preprint on Zenodo (\url{https://doi.org/10.5281/zenodo.24653684}, Concept DOI \texttt{10.5281/zenodo.24653683}). A zero-import, zero-\texttt{sorry} Lean~4.36.0 script (13 lemmas, included in the same Zenodo archive) independently checks the finite algebraic, rational, and inductive arithmetic identities (including Proposition~\ref{prop:area-bound} for arbitrary $M$ and the rational numbers in Section~\ref{sec:matter}); the infinite-dimensional functional analysis (Theorem~\ref{thm:hardy-collapse}, Proposition~\ref{prop:bt}, Lemma~\ref{lem:mult-domain}) is proved analytically above rather than formalized in Lean.
+
+\begin{thebibliography}{99}
+
+\bibitem{Behrndt2010}
+J.~Behrndt, S.~Hassi, H.~de~Snoo, and R.~Wietsma,
+Monotone convergence theorems for semibounded operators and forms with an application to a Dirac operator,
+\emph{J.\ Math.\ Anal.\ Appl.} \textbf{368} (2010), 439--450.
+
+\bibitem{Chandrasekaran2026}
+V.~Chandrasekaran,
+An algebraic quantization of gravity from the null cone,
+\texttt{arXiv:2611.34924} [hep-th], November 2026.
+
+\bibitem{deGosson2006}
+M.~de~Gosson,
+\emph{Symplectic Geometry and Quantum Mechanics},
+Operator Theory: Advances and Applications, Vol.~166, Birkh\"auser, Basel, 2006.
+
+\bibitem{DonnellyWall2015}
+W.~Donnelly and A.~C.~Wall,
+Entanglement entropy of electromagnetic edge modes,
+\emph{Phys.\ Rev.\ Lett.} \textbf{114} (2015), 111603, \texttt{arXiv:1412.1895}.
+
+\bibitem{Folland1989}
+G.~B.~Folland,
+\emph{Harmonic Analysis in Phase Space},
+Annals of Mathematics Studies, Vol.~122, Princeton University Press, 1989.
+
+\bibitem{Fursaev2013}
+D.~V.~Fursaev, A.~Patrushev, and S.~N.~Solodukhin,
+Distributional geometry of squashed cones,
+\emph{Phys.\ Rev.\ D} \textbf{88} (2013), 044054, \texttt{arXiv:1306.4000}.
+
+\bibitem{Hardy1933}
+G.~H.~Hardy,
+A theorem concerning Fourier transforms,
+\emph{J.\ London Math.\ Soc.} \textbf{8} (1933), 227--231.
+
+\bibitem{Kabat1995}
+D.~Kabat,
+Black hole entropy and entropy of entanglement,
+\emph{Nucl.\ Phys.\ B} \textbf{453} (1995), 281--299, \texttt{hep-th/9503016}.
+
+\bibitem{KadisonSinger1959}
+R.~V.~Kadison and I.~M.~Singer,
+Extensions of pure states,
+\emph{Amer.\ J.\ Math.} \textbf{81} (1959), 383--400.
+
+\bibitem{Kato1995}
+T.~Kato,
+\emph{Perturbation Theory for Linear Operators},
+Classics in Mathematics, Springer, Berlin, 1995.
+
+\bibitem{Sen2013}
+A.~Sen,
+Logarithmic corrections to Schwarzschild and other non-extremal black hole entropy in different dimensions,
+\emph{JHEP} \textbf{04} (2013), 156, \texttt{arXiv:1205.0971}.
+
+\bibitem{ZhukDOT2026}
+I.~M.~Zhuk,
+\emph{Distinction Observable Theory (DOT): Books I--III}, open edition v3.3,
+Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.23481643}; repository at \url{https://github.com/Nondual-Observer/DOTheory}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you reference this note or verification code, please cite it as below."
+title: "A Mehler-Hardy Domain Obstruction for the Null-Cone Gravitational Clock and a Log-Berezin-Toeplitz Regularization"
+authors:
+  - family-names: Zhuk
+    given-names: Igor M.
+    orcid: "https://orcid.org/0009-0003-1670-8388"
+date-released: 2026-11-29
+doi: "10.5281/zenodo.24653684"
+license: CC-BY-4.0
+repository-code: "https://github.com/Nondual-Observer/null-cone-clock-hardy"
