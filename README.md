@@ -3,7 +3,8 @@
 Companion note and verification scripts for Venkatesa Chandrasekaran, *An algebraic quantization of gravity from the null cone* (`arXiv:2611.34924`).
 
 - Author: Igor M. Zhuk ([ORCID 0009-0003-1670-8388](https://orcid.org/0009-0003-1670-8388))
-- Preprint (Zenodo): [doi:10.5281/zenodo.24653684](https://doi.org/10.5281/zenodo.24653684)
+- Hexagon: [hexagon:2611.01362v1](https://hexagonmath.org/abs/2611.01362v1) ([PDF](https://hexagonmath.org/pdf/2611.01362v1))
+- Zenodo: [doi:10.5281/zenodo.24653684](https://doi.org/10.5281/zenodo.24653684)
 - License: CC BY 4.0
 
 ## Summary
