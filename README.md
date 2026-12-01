@@ -5,6 +5,7 @@ Companion note and verification scripts for Venkatesa Chandrasekaran, *An algebr
 - Author: Igor M. Zhuk ([ORCID 0009-0003-1670-8388](https://orcid.org/0009-0003-1670-8388))
 - Hexagon: [hexagon:2611.01362v1](https://hexagonmath.org/abs/2611.01362v1) ([PDF](https://hexagonmath.org/pdf/2611.01362v1))
 - Zenodo: [doi:10.5281/zenodo.24653684](https://doi.org/10.5281/zenodo.24653684)
+- Related Theoretical Monographs (`DOT`): [Part I — hexagon:2612.00140v1](https://hexagonmath.org/abs/2612.00140v1) ([PDF](https://hexagonmath.org/pdf/2612.00140v1)) · [Part II — hexagon:2612.00141v1](https://hexagonmath.org/abs/2612.00141v1) ([PDF](https://hexagonmath.org/pdf/2612.00141v1)) · [DOTheory](https://github.com/Nondual-Observer/DOTheory)
 - License: CC BY 4.0
 
 ## Summary
